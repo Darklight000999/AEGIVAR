@@ -1,0 +1,7 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Upload/download is disabled until a reviewed organization-scoped workflow is implemented.
+    match /{path=**} { allow read, write: if false; }
+  }
+}

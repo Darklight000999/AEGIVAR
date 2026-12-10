@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+!.firebaserc.example
+service-account*.json
+*serviceAccount*.json
+*.pem
+.firebase/
+.DS_Store
+coverage/

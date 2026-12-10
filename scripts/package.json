@@ -1,0 +1,1 @@
+{"name":"aegivar-bootstrap-tools","private":true,"description":"Local-only bootstrap utility; do not commit credentials.","scripts":{"bootstrap":"node bootstrap-superadmin.js"},"dependencies":{"firebase-admin":"^13.0.2"}}
