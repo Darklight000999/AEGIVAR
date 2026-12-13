@@ -33,7 +33,8 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || canManage(resource.data.ownerId));
-      allow list: if signedIn() && profile().role == 'admin';
+      allow list: if signedIn()
+        && (profile().role == 'admin' || profile().role == 'manager');
       // Public sign-up can only create a tenant profile owned by its own UID.
       allow create: if signedIn()
         && request.auth.uid == uid
@@ -45,17 +46,25 @@ service cloud.firestore {
         && request.resource.data.ownerId == resource.data.ownerId
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['displayName', 'photoURL', 'language', 'darkMode', 'currency']);
+      allow update: if canManage(resource.data.ownerId)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['displayName', 'photoURL', 'role', 'language', 'darkMode', 'currency']);
       allow delete: if false;
     }
 
     match /properties/{id} {
-      allow read, create, update, delete: if canManage(resource == null ? request.resource.data.ownerId : resource.data.ownerId);
-      allow create: if canManage(request.resource.data.ownerId) && hasBaseFields(request.resource.data);
+      allow read: if canManage(resource.data.ownerId);
+      allow create: if canManage(request.resource.data.ownerId)
+        && hasBaseFields(request.resource.data);
+      allow update, delete: if canManage(resource.data.ownerId);
     }
 
     match /units/{id} {
-      allow read, create, update, delete: if canManage(resource == null ? request.resource.data.ownerId : resource.data.ownerId);
-      allow create: if canManage(request.resource.data.ownerId) && hasBaseFields(request.resource.data);
+      allow read: if canManage(resource.data.ownerId);
+      allow create: if canManage(request.resource.data.ownerId)
+        && hasBaseFields(request.resource.data);
+      allow update, delete: if canManage(resource.data.ownerId);
     }
 
     match /tenants/{id} {
@@ -93,8 +102,7 @@ service cloud.firestore {
         && isTenantRecord(request.resource.data)
         && request.resource.data.ownerId == profile().ownerId
         && hasBaseFields(request.resource.data);
-      allow update: if canManage(resource.data.ownerId);
-      allow delete: if canManage(resource.data.ownerId);
+      allow update, delete: if canManage(resource.data.ownerId);
     }
 
     match /{document=**} {
