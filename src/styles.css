@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #202b26; font-synthesis: none; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: #f6f7f4; }
+button, input { font: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #8bbd81; outline-offset: 3px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: #202b26; font-size: 15px; font-weight: 700; letter-spacing: -.03em; text-decoration: none; }
+.brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 12px; background: #1e4b3b; color: #fff; font-family: Georgia, serif; font-size: 20px; font-weight: 700; }
+.auth-art { min-height: 100vh; background: radial-gradient(circle at 80% 18%, rgba(161, 197, 138, .23), transparent 33%), linear-gradient(145deg, #17382e, #1e4b3b 60%, #234f3d); }
+.field-label { display: block; color: #36433b; font-size: 13px; font-weight: 600; }
+.field-input { display: block; width: 100%; min-height: 48px; border: 1px solid #dfe5dd; border-radius: 12px; background: #fff; padding: 0 14px; color: #202b26; font-size: 14px; font-weight: 400; transition: border-color .15s, box-shadow .15s; }
+.field-input::placeholder { color: #a1aaa2; }
+.field-input:focus { border-color: #6f9c79; outline: none; box-shadow: 0 0 0 3px rgba(111, 156, 121, .14); }
+.password-toggle { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); background: transparent; color: #557261; font-size: 12px; font-weight: 700; }
+.button-primary { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; border: 0; border-radius: 12px; background: #1e4b3b; padding: 0 18px; color: #fff; font-size: 14px; font-weight: 650; transition: background .15s, transform .15s; }
+.button-primary:hover:not(:disabled) { transform: translateY(-1px); background: #173c30; }
+.button-primary:disabled, .button-google:disabled, .button-outline:disabled { cursor: not-allowed; opacity: .62; }
+.button-outline { min-height: 40px; border: 1px solid #dfe5dd; border-radius: 10px; background: #fff; padding: 0 14px; color: #36433b; font-size: 13px; font-weight: 600; }
+.button-outline:hover:not(:disabled) { background: #f8faf7; }
+.button-google { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: center; gap: 10px; border: 1px solid #dfe5dd; border-radius: 12px; background: #fff; color: #344039; font-size: 14px; font-weight: 600; transition: background .15s; }
+.button-google:hover:not(:disabled) { background: #fafbf9; }
+.google-g { font-family: Arial, sans-serif; font-size: 17px; font-weight: 700; color: #4285f4; }
+.divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; color: #8a938c; font-size: 11px; }
+.divider::before, .divider::after { height: 1px; flex: 1; background: #e5e9e3; content: ""; }
+.text-link { color: #1e684c; font-weight: 650; text-decoration: none; }
+.text-link:hover { text-decoration: underline; }
+.form-error { border: 1px solid #f1c9c4; border-radius: 10px; background: #fff5f3; padding: 11px 13px; color: #a3392d; font-size: 13px; line-height: 1.5; }
+.success-box { display: grid; gap: 7px; border: 1px solid #d6e8d2; border-radius: 14px; background: #f3faf0; padding: 16px; color: #315a35; font-size: 13px; line-height: 1.55; }
+.spinner { width: 18px; height: 18px; border: 2px solid #dce5dc; border-top-color: #1e4b3b; border-radius: 50%; animation: spin .75s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.welcome-panel { position: relative; overflow: hidden; border-radius: 24px; background: linear-gradient(120deg, #1d4738, #276047); padding: 28px 25px; color: white; }
+@media (min-width: 640px) { .welcome-panel { padding: 40px 42px; } }
+.welcome-symbol { position: absolute; right: 7%; top: -60px; color: rgba(215, 233, 193, .14); font-family: Georgia, serif; font-size: 260px; line-height: 1; transform: rotate(-8deg); }
+.section-kicker { color: #758179; font-size: 10px; font-weight: 800; letter-spacing: .18em; }
+.phase-card { min-height: 160px; border: 1px solid #e5e9e3; border-radius: 18px; background: white; padding: 19px; }
+.phase-number { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 12px; background: #f0f5ec; color: #1e4b3b; font-size: 12px; font-weight: 700; }
