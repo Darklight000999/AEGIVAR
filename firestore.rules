@@ -1,0 +1,104 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isOwner(ownerId) {
+      return signedIn() && profile().role == 'admin' && request.auth.uid == ownerId;
+    }
+
+    function isManager(ownerId) {
+      return signedIn() && profile().role == 'manager' && profile().ownerId == ownerId;
+    }
+
+    function canManage(ownerId) {
+      return isOwner(ownerId) || isManager(ownerId);
+    }
+
+    function hasBaseFields(data) {
+      return data.keys().hasAll(['ownerId', 'createdAt'])
+        && data.ownerId is string
+        && data.createdAt is timestamp;
+    }
+
+    function isTenantRecord(data) {
+      return signedIn() && data.tenantUid == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || canManage(resource.data.ownerId));
+      allow list: if signedIn() && profile().role == 'admin';
+      // Public sign-up can only create a tenant profile owned by its own UID.
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'tenant'
+        && request.resource.data.ownerId == uid
+        && hasBaseFields(request.resource.data);
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['displayName', 'photoURL', 'language', 'darkMode', 'currency']);
+      allow delete: if false;
+    }
+
+    match /properties/{id} {
+      allow read, create, update, delete: if canManage(resource == null ? request.resource.data.ownerId : resource.data.ownerId);
+      allow create: if canManage(request.resource.data.ownerId) && hasBaseFields(request.resource.data);
+    }
+
+    match /units/{id} {
+      allow read, create, update, delete: if canManage(resource == null ? request.resource.data.ownerId : resource.data.ownerId);
+      allow create: if canManage(request.resource.data.ownerId) && hasBaseFields(request.resource.data);
+    }
+
+    match /tenants/{id} {
+      allow read: if canManage(resource.data.ownerId) || isTenantRecord(resource.data);
+      allow create: if canManage(request.resource.data.ownerId)
+        && hasBaseFields(request.resource.data);
+      allow update, delete: if canManage(resource.data.ownerId);
+    }
+
+    match /leases/{id} {
+      allow read: if canManage(resource.data.ownerId) || isTenantRecord(resource.data);
+      allow create: if canManage(request.resource.data.ownerId)
+        && hasBaseFields(request.resource.data);
+      allow update, delete: if canManage(resource.data.ownerId);
+    }
+
+    match /payments/{id} {
+      allow read: if canManage(resource.data.ownerId) || isTenantRecord(resource.data);
+      allow create: if canManage(request.resource.data.ownerId)
+        && hasBaseFields(request.resource.data);
+      allow update, delete: if canManage(resource.data.ownerId);
+    }
+
+    match /expenses/{id} {
+      allow read: if canManage(resource.data.ownerId);
+      allow create: if canManage(request.resource.data.ownerId)
+        && hasBaseFields(request.resource.data);
+      allow update, delete: if canManage(resource.data.ownerId);
+    }
+
+    match /maintenanceRequests/{id} {
+      allow read: if canManage(resource.data.ownerId) || isTenantRecord(resource.data);
+      allow create: if signedIn()
+        && profile().role == 'tenant'
+        && isTenantRecord(request.resource.data)
+        && request.resource.data.ownerId == profile().ownerId
+        && hasBaseFields(request.resource.data);
+      allow update: if canManage(resource.data.ownerId);
+      allow delete: if canManage(resource.data.ownerId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
